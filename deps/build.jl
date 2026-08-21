@@ -25,6 +25,19 @@ for (filename, url, expected_sha256) in artifacts
     push!(paths, path)
 end
 
+helper_source = joinpath(@__DIR__, "OscaRHelper.java")
+helper_jar = joinpath(@__DIR__, "oscar-helper.jar")
+classes_dir = joinpath(@__DIR__, "classes")
+mkpath(classes_dir)
+classpath = join(paths, Sys.iswindows() ? ';' : ':')
+javac = joinpath(get(ENV, "JAVA_HOME", ""), "bin", Sys.iswindows() ? "javac.exe" : "javac")
+isfile(javac) || (javac = Sys.which("javac"))
+javac === nothing && error("A Java 21 JDK (not only a JRE) is required to build OscaRCBLS")
+run(`$javac -cp $classpath -d $classes_dir $helper_source`)
+jar = joinpath(dirname(javac), Sys.iswindows() ? "jar.exe" : "jar")
+run(`$jar --create --file $helper_jar -C $classes_dir .`)
+push!(paths, helper_jar)
+
 open(DEPS_FILE, "w") do io
     println(io, "const oscar_cbls_jars = ", repr(paths))
 end

@@ -1,6 +1,8 @@
 module OscaRCBLS
 
 using JavaCall
+import MathOptInterface as MOI
+import MathOptVRP
 
 const deps_file = joinpath(@__DIR__, "..", "deps", "deps.jl")
 isfile(deps_file) || error(
@@ -31,6 +33,8 @@ const JModel = @jimport oscar.cbls.modeling.Model
 const JStore = @jimport oscar.cbls.core.computation.Store
 const JIntVariable = @jimport oscar.cbls.core.computation.integer.IntVariable
 const JObjective = @jimport oscar.cbls.core.computation.objective.Objective
+const JVRS = @jimport oscar.cbls.modeling.routing.VRS
+const JOscaRHelper = @jimport OscaRHelper
 
 "A thin Julia owner for an OscaR CBLS model."
 struct Model
@@ -107,5 +111,8 @@ Base.:*(left::IntVariable, right::IntVariable) =
 
 export Model, IntVariable, intvar, binaryvar, assign!, value, pending_value
 export oscar_java_init, JModel, JStore, JIntVariable, JObjective
+
+include("MOI_wrapper.jl")
+export Optimizer
 
 end

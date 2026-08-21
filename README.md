@@ -29,5 +29,13 @@ are exported for functionality not yet covered by the Julia convenience API.
 When another package owns JVM initialization, call `oscar_java_init(false)`
 before `JavaCall.init()`.
 
+## MathOptInterface and MathOptVRP
+
+`OscaRCBLS.Optimizer` implements the MathOptVRP `List`, `Partition`,
+`PartitionPD`, `Capacity`, `TimeWindows`, and `CapacitatedTimeWindows` sets.
+Routes are backed by OscaR's `VRS` sequence representation and are returned
+through the usual MOI/JuMP result attributes. The current search backend is
+intended for the small reference instances in `MathOptVRP.Tests`.
+
 OscaRCBLS.jl is licensed under the MIT License. The downloaded OscaR.cbls
 library is separately licensed under LGPL-3.0; see `THIRD_PARTY_NOTICE.md`.

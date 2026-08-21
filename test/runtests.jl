@@ -17,3 +17,5 @@ using OscaRCBLS
     @test value(z) == 8
 end
 
+using MathOptVRP
+MathOptVRP.Tests.runtests(OscaRCBLS.Optimizer; time_limit=5)
