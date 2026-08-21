@@ -29,4 +29,5 @@ are exported for functionality not yet covered by the Julia convenience API.
 When another package owns JVM initialization, call `oscar_java_init(false)`
 before `JavaCall.init()`.
 
-OscaR.cbls is licensed under LGPL-3.0.
+OscaRCBLS.jl is licensed under the MIT License. The downloaded OscaR.cbls
+library is separately licensed under LGPL-3.0; see `THIRD_PARTY_NOTICE.md`.
