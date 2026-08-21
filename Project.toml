@@ -1,0 +1,16 @@
+name = "OscaRCBLS"
+uuid = "45c2957f-19f4-4470-819f-3edadd8110bd"
+authors = ["Benoît Legat <benoit.legat@gmail.com>"]
+version = "0.1.0"
+
+[deps]
+Downloads = "f43a241f-c20a-4ad4-852c-f6b1247861c6"
+JavaCall = "494afd89-becb-516b-aafa-70d2670c0337"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+
+[compat]
+Downloads = "1"
+JavaCall = "0.8"
+SHA = "0.7"
+julia = "1.10"
+
