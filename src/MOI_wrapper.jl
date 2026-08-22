@@ -8,7 +8,7 @@ mutable struct _VariableInfo
 end
 
 struct _RouteGroup
-    set::Union{MathOptVRP.List,MathOptVRP.Partition,MathOptVRP.PartitionPD}
+    set::Union{MathOptVRP.Permutation,MathOptVRP.Partition,MathOptVRP.PartitionPD}
     variables::Vector{MOI.VariableIndex}
 end
 
@@ -87,15 +87,15 @@ MOI.get(m::Optimizer, ::MOI.VariableName, vi::MOI.VariableIndex) = m.variables[v
 MOI.set(m::Optimizer, ::MOI.VariableName, vi::MOI.VariableIndex, x::String) =
     (m.variables[vi].name = x)
 
-const _RouteSet = Union{MathOptVRP.List,MathOptVRP.Partition,MathOptVRP.PartitionPD}
+const _RouteSet = Union{MathOptVRP.Permutation,MathOptVRP.Partition,MathOptVRP.PartitionPD}
 MOI.supports_add_constrained_variables(::Optimizer, ::Type{<:_RouteSet}) = true
 
 function MOI.add_constrained_variables(m::Optimizer, set::_RouteSet)
     group = length(m.groups) + 1
-    n = set isa MathOptVRP.List ? set.dimension :
+    n = set isa MathOptVRP.Permutation ? set.dimension :
         set isa MathOptVRP.Partition ? set.num_clients :
         set.num_services + 2set.num_pickup_deliveries
-    trucks = set isa MathOptVRP.List ? 1 : set.num_trucks
+    trucks = set isa MathOptVRP.Permutation ? 1 : set.num_trucks
     vars = MOI.VariableIndex[]
     for truck in 1:trucks, slot in 1:n
         push!(vars, _new_variable(m; group, truck, slot))
@@ -249,7 +249,12 @@ end
 function _candidate_value(m::Optimizer, group, routes)
     terms = _distance_terms(m.objective)
     if !isempty(terms)
-        if m.groups[group].set isa MathOptVRP.List
+        set = m.groups[group].set
+        n = set isa MathOptVRP.Permutation ? set.dimension :
+            set isa MathOptVRP.Partition ? set.num_clients :
+            set.num_services + 2set.num_pickup_deliveries
+        trucks = set isa MathOptVRP.Permutation ? 1 : set.num_trucks
+        if trucks == 1 && size(first(terms)[1], 1) == n
             return _tour_distance(first(terms)[1], first(routes))
         end
         return sum(_route_distance(terms[min(i,end)][1], r) for (i,r) in enumerate(routes))
@@ -287,8 +292,8 @@ end
 function MOI.optimize!(m::Optimizer)
     started = time(); isempty(m.groups) && error("OscaRCBLS: no routing sequence was defined")
     group = 1; set = m.groups[group].set
-    n = set isa MathOptVRP.List ? set.dimension : set isa MathOptVRP.Partition ? set.num_clients : set.num_services + 2set.num_pickup_deliveries
-    trucks = set isa MathOptVRP.List ? 1 : set.num_trucks
+    n = set isa MathOptVRP.Permutation ? set.dimension : set isa MathOptVRP.Partition ? set.num_clients : set.num_services + 2set.num_pickup_deliveries
+    trucks = set isa MathOptVRP.Permutation ? 1 : set.num_trucks
     best = Inf; best_routes = nothing; timed_out = false
     deadline = started + something(m.time_limit, 10.0)
     visit = function(perm)
