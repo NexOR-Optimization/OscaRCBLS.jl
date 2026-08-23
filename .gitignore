@@ -1,4 +1,5 @@
 /deps/deps.jl
 /deps/*.jar
 /deps/build.log
+/deps/classes/
 /Manifest.toml
